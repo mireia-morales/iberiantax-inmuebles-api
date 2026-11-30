@@ -1,0 +1,152 @@
+{
+    "info": {
+        "name": "Inmuebles API - IberianTax",
+        "description": "Coleccion de pruebas para la API de gestion de gastos de inmuebles.\n\nVariables:\n- {{base_url}}: URL del servidor (por defecto http://localhost:8000)\n- {{ref}}: referencia catastral del inmueble usado en las peticiones",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "variable": [
+        { "key": "base_url", "value": "http://localhost:8000" },
+        { "key": "ref", "value": "7304028NH7303S0001WX" }
+    ],
+    "item": [
+        {
+            "name": "Inmuebles",
+            "item": [
+                {
+                    "name": "Alta de inmueble (201)",
+                    "request": {
+                        "method": "POST",
+                        "header": [{ "key": "Content-Type", "value": "application/json" }],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"referencia_catastral\": \"{{ref}}\",\n    \"direccion\": \"Calle Mayor 12, 3B, Palma de Mallorca\"\n}"
+                        },
+                        "url": "{{base_url}}/api/inmuebles"
+                    }
+                },
+                {
+                    "name": "Alta duplicada (422)",
+                    "request": {
+                        "method": "POST",
+                        "header": [{ "key": "Content-Type", "value": "application/json" }],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"referencia_catastral\": \"{{ref}}\",\n    \"direccion\": \"Otra direccion\"\n}"
+                        },
+                        "url": "{{base_url}}/api/inmuebles"
+                    }
+                },
+                {
+                    "name": "Referencia invalida (422)",
+                    "request": {
+                        "method": "POST",
+                        "header": [{ "key": "Content-Type", "value": "application/json" }],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"referencia_catastral\": \"corta\",\n    \"direccion\": \"Calle Mayor 12\"\n}"
+                        },
+                        "url": "{{base_url}}/api/inmuebles"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Gastos",
+            "item": [
+                {
+                    "name": "Registrar gasto (201)",
+                    "request": {
+                        "method": "POST",
+                        "header": [{ "key": "Content-Type", "value": "application/json" }],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"categoria\": \"IBI\",\n    \"importe\": 450.75,\n    \"fecha\": \"2025-03-15\",\n    \"descripcion\": \"IBI anual 2025\"\n}"
+                        },
+                        "url": "{{base_url}}/api/inmuebles/{{ref}}/gastos"
+                    }
+                },
+                {
+                    "name": "Categoria invalida (422)",
+                    "request": {
+                        "method": "POST",
+                        "header": [{ "key": "Content-Type", "value": "application/json" }],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"categoria\": \"netflix\",\n    \"importe\": 15.99,\n    \"fecha\": \"2025-03-15\"\n}"
+                        },
+                        "url": "{{base_url}}/api/inmuebles/{{ref}}/gastos"
+                    }
+                },
+                {
+                    "name": "Importe cero (422)",
+                    "request": {
+                        "method": "POST",
+                        "header": [{ "key": "Content-Type", "value": "application/json" }],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"categoria\": \"IBI\",\n    \"importe\": 0,\n    \"fecha\": \"2025-03-15\"\n}"
+                        },
+                        "url": "{{base_url}}/api/inmuebles/{{ref}}/gastos"
+                    }
+                },
+                {
+                    "name": "Fecha futura (422)",
+                    "request": {
+                        "method": "POST",
+                        "header": [{ "key": "Content-Type", "value": "application/json" }],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"categoria\": \"seguro\",\n    \"importe\": 600,\n    \"fecha\": \"2099-01-01\"\n}"
+                        },
+                        "url": "{{base_url}}/api/inmuebles/{{ref}}/gastos"
+                    }
+                },
+                {
+                    "name": "Inmueble inexistente (404)",
+                    "request": {
+                        "method": "POST",
+                        "header": [{ "key": "Content-Type", "value": "application/json" }],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"categoria\": \"IBI\",\n    \"importe\": 100,\n    \"fecha\": \"2025-03-15\"\n}"
+                        },
+                        "url": "{{base_url}}/api/inmuebles/NOEXISTE0000000000000/gastos"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Resumen anual",
+            "item": [
+                {
+                    "name": "Resumen del anio (200)",
+                    "request": {
+                        "method": "GET",
+                        "url": "{{base_url}}/api/inmuebles/{{ref}}/gastos/resumen?anio=2025"
+                    }
+                },
+                {
+                    "name": "Sin parametro anio (422)",
+                    "request": {
+                        "method": "GET",
+                        "url": "{{base_url}}/api/inmuebles/{{ref}}/gastos/resumen"
+                    }
+                },
+                {
+                    "name": "Anio invalido (422)",
+                    "request": {
+                        "method": "GET",
+                        "url": "{{base_url}}/api/inmuebles/{{ref}}/gastos/resumen?anio=abc"
+                    }
+                },
+                {
+                    "name": "Inmueble inexistente (404)",
+                    "request": {
+                        "method": "GET",
+                        "url": "{{base_url}}/api/inmuebles/NOEXISTE0000000000000/gastos/resumen?anio=2025"
+                    }
+                }
+            ]
+        }
+    ]
+}

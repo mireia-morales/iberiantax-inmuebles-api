@@ -118,6 +118,8 @@ Relación: **1 inmueble → N gastos** (`gastos.inmueble_id` es clave foránea c
 
 ## Endpoints
 
+> El repo incluye `inmuebles-api.postman_collection.json`, una colección de Postman importable con los tres endpoints y los casos de error más relevantes (duplicados, categorías inválidas, 404...).
+
 ### 1. Dar de alta un inmueble
 
 ```
