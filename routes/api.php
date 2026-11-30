@@ -1,21 +1,6 @@
 <?php
 
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-
-Route::get('/ping', function () {
-    return ['mensaje' => 'pong'];
-});
-
-Route::post('/eco', function (Request $request) {
-    return response()->json([
-        'recibido' => true,
-        'tu_nombre' => $request->input('nombre'),
-        'tu_edad_dentro_de_10_anios' => $request->input('edad') + 10,
-    ], 201);
-});
-
-
 use App\Http\Controllers\GastoController;
 use App\Http\Controllers\InmuebleController;
 
