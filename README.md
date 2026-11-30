@@ -41,7 +41,7 @@ Los tests usan una base de datos SQLite en memoria (configurada en `phpunit.xml`
 
 ### Mutation testing (opcional)
 
-Capa extra de calidad con [Infection](https://infection.github.io/) (dependencia `--dev`). La idea: la herramienta **rompe el código a propósito** con pequeños cambios — por ejemplo cambia `gt:0` por `gte:0` (¿los tests detectan que ahora se aceptaría un importe de 0?) o quita un campo del JSON de respuesta — y ejecuta la suite contra cada cambio:
+Capa extra de calidad con [Infection](https://infection.github.io/) (dependencia `--dev`). La idea: la herramienta **rompe el código a propósito** con pequeños cambios — por ejemplo cambia `gt:0` por `gte:0` (¿los tests detectan que ahora se aceptaría un importe de 0?) o quita un campo del JSON de respuesta — y ejecuta el conjunto de tests contra cada cambio:
 
 - Si algún test falla → el "bug" fue detectado: los tests hacen su trabajo.
 - Si todos pasan → hueco en los tests: ese cambio roto pasaría desapercibido.
@@ -67,18 +67,32 @@ POST /api/inmuebles/{ref}/gastos {json}
    └─ API Resource            formatea el JSON de salida     → 201 {"data":{...}}
 ```
 
+Dónde vive cada cosa:
+
 ```
+routes/api.php                    definición de las 3 rutas
+
 app/
-├── Enums/CategoriaGasto.php        lista cerrada de categorías (única fuente de verdad)
+├── Enums/CategoriaGasto.php      lista cerrada de categorías (única fuente de verdad)
 ├── Http/
-│   ├── Controllers/                InmuebleController, GastoController
-│   ├── Requests/                   StoreInmuebleRequest, StoreGastoRequest
-│   └── Resources/                  InmuebleResource, GastoResource
-├── Models/                         Inmueble, Gasto
+│   ├── Controllers/              InmuebleController, GastoController
+│   ├── Requests/                 StoreInmuebleRequest, StoreGastoRequest
+│   └── Resources/                InmuebleResource, GastoResource
+└── Models/                       Inmueble, Gasto
+
 database/
-├── migrations/                     inmuebles + gastos (con FK e índices)
-└── factories/                      generadores de datos para tests
-tests/Feature/                      23 tests de los 3 endpoints
+├── migrations/                   creación de tablas inmuebles + gastos (con FK e índices)
+├── factories/                    generadores de datos falsos para tests
+└── database.sqlite               base de datos de desarrollo (no se sube a git)
+
+tests/Feature/                    los 21 tests de los 3 endpoints
+
+.env                              credenciales y config de ESTE entorno (nunca se sube a git)
+composer.json                     dependencias: "require" (lo que la app necesita para
+                                  funcionar) vs "require-dev" (herramientas de desarrollo:
+                                  PHPUnit, Infection, Faker — no se instalan en producción)
+phpunit.xml                       config de tests (BD SQLite en memoria)
+infection.json5                   config del mutation testing (opcional, --dev)
 ```
 
 ## Modelo de datos y validación
