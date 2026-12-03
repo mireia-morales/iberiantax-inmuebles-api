@@ -41,11 +41,7 @@ Los tests usan una base de datos SQLite en memoria (configurada en `phpunit.xml`
 
 ### Mutation testing (opcional)
 
-Capa extra de calidad con [Infection](https://infection.github.io/) (dependencia `--dev`).
-
-**¿Por qué?** La cobertura de código mide qué líneas *ejecutan* los tests, pero no qué *comprueban*: un test puede recorrer una función entera sin afirmar nada relevante, y pasaría en verde aunque el código estuviera roto. El mutation testing responde la pregunta que la cobertura no puede: **"si este código se rompiera, ¿algún test lo detectaría?"** — es decir, mide la eficacia real de los tests, no solo su alcance.
-
-La idea: la herramienta **rompe el código a propósito** con pequeños cambios — por ejemplo cambia `gt:0` por `gte:0` (¿los tests detectan que ahora se aceptaría un importe de 0?) o quita un campo del JSON de respuesta — y ejecuta el conjunto de tests contra cada cambio:
+Capa extra de calidad con [Infection](https://infection.github.io/) (dependencia `--dev`). La idea: la herramienta **rompe el código a propósito** con pequeños cambios — por ejemplo cambia `gt:0` por `gte:0` (¿los tests detectan que ahora se aceptaría un importe de 0?) o quita un campo del JSON de respuesta — y ejecuta el conjunto de tests contra cada cambio:
 
 - Si algún test falla → el "bug" fue detectado: los tests hacen su trabajo.
 - Si todos pasan → hueco en los tests: ese cambio roto pasaría desapercibido.
@@ -207,6 +203,7 @@ Errores: `422` si falta `anio` o no es un año válido, `404` si el inmueble no 
 - **Índice compuesto `(inmueble_id, fecha)`**: el resumen filtra siempre por inmueble y año, así que la query usa índice en vez de escaneo completo.
 - **Parámetro `anio` obligatorio** en el resumen: preferimos que el cliente pida el año explícitamente a asumir el año actual silenciosamente.
 - **SQLite como base de datos**: minimiza la fricción de instalación (un fichero, sin servidor) y permite tests con BD en memoria. Cambiar a MySQL/MariaDB sería solo ajustar `.env` — el código no depende del motor.
+- **Mutation testing con Infection** (dependencia `--dev`): la cobertura mide qué líneas *ejecutan* los tests, no qué *comprueban* — un test puede recorrer una función entera sin afirmar nada relevante y pasar en verde con el código roto. Infection responde la pregunta que la cobertura no puede: "si este código se rompiera, ¿algún test lo detectaría?". Y demostró su valor: encontró dos huecos reales en los tests (detalle en [Tests](#tests)).
 
 ## Qué haría con más tiempo
 
