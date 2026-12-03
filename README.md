@@ -41,7 +41,11 @@ Los tests usan una base de datos SQLite en memoria (configurada en `phpunit.xml`
 
 ### Mutation testing (opcional)
 
-Capa extra de calidad con [Infection](https://infection.github.io/) (dependencia `--dev`). La idea: la herramienta **rompe el código a propósito** con pequeños cambios — por ejemplo cambia `gt:0` por `gte:0` (¿los tests detectan que ahora se aceptaría un importe de 0?) o quita un campo del JSON de respuesta — y ejecuta el conjunto de tests contra cada cambio:
+Capa extra de calidad con [Infection](https://infection.github.io/) (dependencia `--dev`).
+
+**¿Por qué?** La cobertura de código mide qué líneas *ejecutan* los tests, pero no qué *comprueban*: un test puede recorrer una función entera sin afirmar nada relevante, y pasaría en verde aunque el código estuviera roto. El mutation testing responde la pregunta que la cobertura no puede: **"si este código se rompiera, ¿algún test lo detectaría?"** — es decir, mide la eficacia real de los tests, no solo su alcance.
+
+La idea: la herramienta **rompe el código a propósito** con pequeños cambios — por ejemplo cambia `gt:0` por `gte:0` (¿los tests detectan que ahora se aceptaría un importe de 0?) o quita un campo del JSON de respuesta — y ejecuta el conjunto de tests contra cada cambio:
 
 - Si algún test falla → el "bug" fue detectado: los tests hacen su trabajo.
 - Si todos pasan → hueco en los tests: ese cambio roto pasaría desapercibido.
@@ -85,7 +89,7 @@ database/
 ├── factories/                    generadores de datos falsos para tests
 └── database.sqlite               base de datos de desarrollo (no se sube a git)
 
-tests/Feature/                    los 21 tests de los 3 endpoints
+tests/Feature/                    los 23 tests de los 3 endpoints
 
 .env                              credenciales y config de ESTE entorno (nunca se sube a git)
 composer.json                     dependencias: "require" (lo que la app necesita para
